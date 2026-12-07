@@ -78,10 +78,75 @@ pub struct Sysroot {
 
 impl Sysroot {
     /// Open (create if needed) a sysroot at `root`.
+    ///
+    /// If a `MANIFEST` file exists in the root, its entries are restored
+    /// into the staged map so `manifest()`/`total_bytes()`/`verify()`
+    /// reflect previously staged content across invocations.
     pub fn open(root: impl Into<PathBuf>) -> Result<Self, SysrootError> {
         let root = root.into();
         fs::create_dir_all(&root)?;
-        Ok(Self { root, staged: BTreeMap::new() })
+        let mut s = Self {
+            root,
+            staged: BTreeMap::new(),
+        };
+        s.restore_manifest()?;
+        Ok(s)
+    }
+
+    /// Rebuild the staged map from an existing `MANIFEST` file.
+    /// Missing/unparseable manifests are ignored (fresh sysroot).
+    fn restore_manifest(&mut self) -> Result<(), SysrootError> {
+        let path = self.root.join("MANIFEST");
+        let Ok(text) = fs::read_to_string(&path) else {
+            return Ok(());
+        };
+        for line in text.lines() {
+            if line.starts_with('#') || line.trim().is_empty() {
+                continue;
+            }
+            let mut it = line.split('\t');
+            let (Some(size_s), Some(dest)) = (it.next(), it.next()) else {
+                continue;
+            };
+            let Ok(size) = size_s.trim().parse::<u64>() else {
+                continue;
+            };
+            self.staged.insert(
+                dest.to_string(),
+                ManifestEntry {
+                    dest: dest.to_string(),
+                    source: self.root.join(dest),
+                    size,
+                },
+            );
+        }
+        Ok(())
+    }
+
+    /// Verify every manifest entry against the on-disk sysroot.
+    ///
+    /// Returns one problem string per mismatch: missing file, size
+    /// drift, or entries present on disk but absent from the manifest
+    /// are *not* reported (extra files are allowed — e.g. created by
+    /// maintainer scripts).
+    pub fn verify(&self) -> Vec<String> {
+        let mut problems = Vec::new();
+        for e in self.manifest() {
+            let path = self.root.join(&e.dest);
+            match fs::metadata(&path) {
+                Ok(md) => {
+                    let actual = if md.is_file() { md.len() } else { 0 };
+                    if actual != e.size {
+                        problems.push(format!(
+                            "size mismatch: {} (manifest {} bytes, on disk {} bytes)",
+                            e.dest, e.size, actual
+                        ));
+                    }
+                }
+                Err(_) => problems.push(format!("missing: {}", e.dest)),
+            }
+        }
+        problems
     }
 
     pub fn root(&self) -> &Path {
@@ -163,15 +228,15 @@ fn validate_dest(dest: &str) -> Result<(), SysrootError> {
     Ok(())
 }
 
-fn stage_walk(
-    dir: &Path,
-    dest_prefix: &str,
-    sys: &mut Sysroot,
-) -> Result<(), SysrootError> {
+fn stage_walk(dir: &Path, dest_prefix: &str, sys: &mut Sysroot) -> Result<(), SysrootError> {
     let mut children: Vec<PathBuf> = fs::read_dir(dir)?.map(|e| e.unwrap().path()).collect();
     children.sort();
     for child in children {
-        let name = child.file_name().unwrap().to_string_lossy().replace('\\', "/");
+        let name = child
+            .file_name()
+            .unwrap()
+            .to_string_lossy()
+            .replace('\\', "/");
         let dest = if dest_prefix.is_empty() {
             name
         } else {
@@ -205,7 +270,8 @@ mod tests {
         let root = tmpdir("root");
         fs::write(src.join("vmlinuz"), b"kernel").unwrap();
         let mut s = Sysroot::open(&root).unwrap();
-        s.stage_file(&src.join("vmlinuz"), "boot/vmlinuz-x86_64").unwrap();
+        s.stage_file(&src.join("vmlinuz"), "boot/vmlinuz-x86_64")
+            .unwrap();
         assert!(root.join("boot/vmlinuz-x86_64").exists());
         assert_eq!(s.manifest().len(), 1);
         assert_eq!(s.total_bytes(), 6);
