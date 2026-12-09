@@ -7,11 +7,11 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 ## Current working status
 
 - **Component:** SigmaOS-sysroot
-- **Description:** GitHub description is a placeholder; component scope remains unclassified.
+- **Description:** Assembles the directory tree that becomes the bootable system: ```text <sysroot>/ boot/vmlinuz-<triple> kernel image boot/initramfs-<triple>.img initramfs archive usr/bin/… userland binaries (coreutils…) usr/lib/… libraries etc/… configuration ```
 - **Implementation:** Rust crate — 2 source file(s), ~497 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 2
-- **Last commit:** docs: refresh AI-AGENT-STATUS.md (generated status, connections, agent rules) (2026-12-09)
+- **Last commit:** docs: update COMPONENT.toml description to match implementation (2026-12-09)
 - **Working tree:** clean
 
 ## Connection status
