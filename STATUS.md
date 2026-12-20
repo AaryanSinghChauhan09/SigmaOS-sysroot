@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** GitHub description is a placeholder; component scope remains unclassified.
+- **Description:** Assembles the directory tree that becomes the bootable system: ```text <sysroot>/ boot/vmlinuz-<triple> kernel image boot/initramfs-<triple>.img initramfs archive usr/bin/… userland binaries (coreutils…) usr/lib/… libraries etc/… configuration ```.
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-sysroot` · Version `0.1.0` · Kind `toolchain` · Category `Compilers`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
