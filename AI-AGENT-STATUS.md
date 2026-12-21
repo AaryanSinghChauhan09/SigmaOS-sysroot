@@ -8,11 +8,11 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-sysroot
 - **Description:** Assembles the directory tree that becomes the bootable system: ```text <sysroot>/ boot/vmlinuz-<triple> kernel image boot/initramfs-<triple>.img initramfs archive usr/bin/… userland binaries (coreutils…) usr/lib/… libraries etc/… configuration ```
-- **Implementation:** Rust crate — 2 source file(s), ~502 LOC
+- **Implementation:** Rust — 3 source file(s), ~512 LOC + 1 shell script(s), ~77 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 2
 - **Last commit:** docs: sync generated status/readme from fleet state (2026-12-21)
-- **Working tree:** clean
+- **Working tree:** 1 uncommitted change(s)
 
 ## Connection status
 
