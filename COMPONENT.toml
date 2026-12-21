@@ -7,7 +7,7 @@ description = "Assembles the directory tree that becomes the bootable system: ``
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["sigmaos-sysroot"]
 depends_on = []
 
 [maturity]
