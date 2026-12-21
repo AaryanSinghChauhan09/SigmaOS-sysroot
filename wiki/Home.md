@@ -4,7 +4,7 @@ Assembles the directory tree that becomes the bootable system: ```text <sysroot>
 
 ## Overview
 
-`SigmaOS-sysroot` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-sysroot` — Assembles the directory tree that becomes the bootable system: ```text <sysroot>/ boot/vmlinuz-<triple> kernel image boot/initramfs-<triple>.img initramfs archive usr/bin/… userland binaries (coreutils…) usr/lib/… libraries etc/… configuration ```. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
