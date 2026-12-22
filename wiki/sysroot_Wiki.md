@@ -4,7 +4,7 @@ Assembles the directory tree that becomes the bootable system: ```text <sysroot>
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-sysroot`
 - **Maturity:** Implemented
 - **Language:** rust
 
